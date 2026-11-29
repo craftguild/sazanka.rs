@@ -1,0 +1,22 @@
+{
+  "schema_version": 2,
+  "group": "sazanka",
+  "config_hash": "c1038d5596fcbd449d4a47c323f450e0d82b054e9a98d11db3186232a0f91827",
+  "head": "8d5bd9195829fa676c00170e254aa6ce2869bb96",
+  "base": null,
+  "current": "0.1.0",
+  "next": "0.1.0",
+  "tag": "v0.1.0",
+  "bump": "none",
+  "mode": "normal",
+  "prepared": false,
+  "receipt_path": "docs/releases/v0.1.0.json",
+  "notes": "# v0.1.0\n\nGroup: `sazanka`\n\nCompare: `repository root (initial release)` → `8d5bd9195829fa676c00170e254aa6ce2869bb96`\n\n## Changes\n\n- feat: initial import (8d5bd9195829fa676c00170e254aa6ce2869bb96)\n",
+  "changes": [
+    {
+      "path": "docs/releases/v0.1.0.md",
+      "before": null,
+      "after": "eafb4c42046ebacaa71d5c39999bfbb895120f2a8d510cf6cc53e30b51481f27"
+    }
+  ]
+}
