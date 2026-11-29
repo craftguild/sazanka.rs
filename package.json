@@ -1,0 +1,27 @@
+{
+  "name": "sazanka-build",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "24.x"
+  },
+  "scripts": {
+    "build": "node scripts/assets.mjs",
+    "typecheck": "tsc --allowJs --checkJs --noEmit --lib es2023,dom --target es2023 --module nodenext --moduleResolution nodenext web/index.js",
+    "lint": "eslint web tests/ui scripts/assets.mjs playwright.config.js",
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@ibm/plex-mono": "2.5.0",
+    "@ibm/plex-sans-jp": "3.0.0",
+    "@playwright/test": "1.61.1",
+    "@tailwindcss/cli": "4.3.5",
+    "eslint": "10.16.0",
+    "globals": "17.6.0",
+    "lucide-static": "1.83.0",
+    "tailwindcss": "4.3.5",
+    "typescript": "6.0.3"
+  }
+}

@@ -1,0 +1,71 @@
+[
+  {
+    "name": "tailwindcss",
+    "version": "4.3.5",
+    "type": "library",
+    "reference": "sazanka:embedded:tailwindcss",
+    "license": "MIT",
+    "files": [
+      ".generated/index.css",
+      "assets/tailwind-LICENSE"
+    ],
+    "evidence": "Tailwind CSS 4.3.5 compiles web/input.css and scans the owned Askama template; the generated stylesheet and full Tailwind license are embedded in generated directory pages. The CLI and other unused build tools are not shipped."
+  },
+  {
+    "name": "lucide-static",
+    "version": "1.83.0",
+    "type": "library",
+    "reference": "sazanka:embedded:lucide",
+    "license": "ISC",
+    "files": [
+      ".generated/icons/chevrons-up-down.svg",
+      ".generated/icons/folder.svg",
+      ".generated/icons/file.svg",
+      ".generated/icons/chevron-up.svg",
+      ".generated/icons/chevron-down.svg",
+      ".generated/icons/arrow-up-left.svg",
+      ".generated/icons/chevron-right.svg",
+      "assets/lucide-LICENSE",
+      ".generated/icons/house.svg",
+      ".generated/icons/file-image.svg",
+      ".generated/icons/file-music.svg",
+      ".generated/icons/file-video-camera.svg",
+      ".generated/icons/file-archive.svg",
+      ".generated/icons/file-code-corner.svg",
+      ".generated/icons/file-braces.svg",
+      ".generated/icons/file-cog.svg",
+      ".generated/icons/file-text.svg",
+      ".generated/icons/file-spreadsheet.svg",
+      ".generated/icons/file-chart-column.svg",
+      ".generated/icons/file-type-corner.svg",
+      ".generated/icons/file-database.svg",
+      ".generated/icons/file-terminal.svg",
+      ".generated/icons/file-question-mark.svg"
+    ],
+    "evidence": "Twenty-two fixed Lucide SVG icons are copied from locked lucide-static 1.83.0 and embedded inline in the Askama page. The file-icon family follows the detected listing MIME type, with folder, unrecognized and generic fallbacks. Its full license is retained in the embedded stylesheet. No runtime icon fetch or library runtime is used."
+  },
+  {
+    "name": "IBM Plex Sans JP",
+    "version": "3.0.0",
+    "type": "library",
+    "reference": "sazanka:embedded:ibm-plex-sans-jp",
+    "license": "OFL-1.1",
+    "files": [
+      ".generated/index.css",
+      "assets/ibm-plex-LICENSE.txt"
+    ],
+    "evidence": "Complete hinted WOFF2 Regular (400) and Medium (500) faces from locked @ibm/plex-sans-jp 3.0.0 are embedded as data URLs in the generated stylesheet, with the original OFL notice. No font request leaves the document. The npm telemetry dependency contributes no shipped code."
+  },
+  {
+    "name": "IBM Plex Mono",
+    "version": "2.5.0",
+    "type": "library",
+    "reference": "sazanka:embedded:ibm-plex-mono",
+    "license": "OFL-1.1",
+    "files": [
+      ".generated/index.css",
+      "assets/ibm-plex-LICENSE.txt"
+    ],
+    "evidence": "Complete WOFF2 Regular (400) and Medium (500) faces from locked @ibm/plex-mono 2.5.0 are embedded as data URLs for the primary index font. The package OFL notice is byte-identical to the retained common IBM Plex license. IBM Plex Sans JP remains the embedded Japanese fallback. No font request leaves the document, and no npm telemetry code is shipped."
+  }
+]

@@ -1,0 +1,12 @@
+@import "tailwindcss";
+@source "../templates/index.html";
+@custom-variant dark (@media (prefers-color-scheme: dark));
+@layer base {
+  html { font-family: "IBM Plex Mono", "IBM Plex Sans JP", monospace; }
+  .lucide { width: 1em; height: 1em; flex-shrink: 0; }
+  [hidden] { display: none !important; }
+  :focus-visible { outline: 2px solid var(--color-rose-500); outline-offset: 4px; }
+  .row-link::after { content: ""; position: absolute; inset: 0; }
+  .row-link:focus-visible { outline: none; }
+  .row-link:focus-visible::after { outline: 2px solid var(--color-rose-500); outline-offset: -2px; }
+}

@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>{% for crumb in breadcrumbs %}{% if !loop.first %} &gt; {% endif %}{{ crumb.name }}{% endfor %}</title>
+  <style>{{ css|safe }}</style>
+</head>
+<body class="min-h-screen text-sm bg-stone-100 text-slate-800 antialiased dark:bg-slate-950 dark:text-slate-200">
+  <main class="mx-auto max-w-5xl px-4 py-8 sm:px-8 sm:py-12">
+    <h1 class="sr-only">Files in {{ path }}</h1>
+    <nav aria-label="Breadcrumb" class="mb-5 flex flex-wrap items-center gap-2 text-sm">
+      {% for crumb in breadcrumbs %}
+      {% if !loop.first %}<span class="text-slate-400" aria-hidden="true">{{ icons.chevron|safe }}</span>{% endif %}
+      <a class="flex min-w-0 max-w-full items-center gap-2 rounded text-rose-700 hover:underline dark:text-rose-300" href="{{ crumb.href }}" {% if loop.last %}aria-current="page"{% endif %}>{% if loop.first %}<span class="shrink-0" aria-hidden="true">{{ icons.home|safe }}</span>{% endif %}<span class="min-w-0 [overflow-wrap:anywhere]">{{ crumb.name }}</span></a>
+      {% endfor %}
+    </nav>
+    <section aria-label="Directory contents" class="overflow-hidden rounded-md border border-stone-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
+      <div class="overflow-x-auto" role="region" aria-label="File list" tabindex="0">
+        <table class="w-full table-fixed border-collapse text-sm" aria-label="Files">
+          <thead class="border-b border-stone-200 bg-stone-50 text-sm text-slate-500 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400">
+            <tr>
+              <th scope="col" aria-sort="ascending" class="font-normal text-left p-0"><button type="button" data-sort="name" disabled class="flex w-full items-center gap-2 rounded text-left enabled:cursor-pointer enabled:hover:text-rose-700 dark:enabled:hover:text-rose-300 px-3 py-3 sm:px-5 focus-visible:-outline-offset-2"><span>Name</span><span class="sort-up inline-flex size-6 items-center justify-center rounded-md text-rose-600 dark:text-rose-300" aria-hidden="true">{{ icons.up|safe }}</span><span class="sort-down inline-flex size-6 items-center justify-center rounded-md text-rose-600 dark:text-rose-300" aria-hidden="true" hidden>{{ icons.down|safe }}</span><span class="sort-neutral inline-flex size-6 items-center justify-center rounded-md text-slate-500 dark:text-slate-400" aria-hidden="true" hidden>{{ icons.neutral|safe }}</span></button></th>
+              <th scope="col" aria-sort="none" class="font-normal w-24 text-right p-0"><button type="button" data-sort="size" disabled class="flex w-full items-center justify-end gap-2 rounded enabled:cursor-pointer enabled:hover:text-rose-700 dark:enabled:hover:text-rose-300 px-2 py-3 sm:px-3 focus-visible:-outline-offset-2"><span>Size</span><span class="sort-up inline-flex size-6 items-center justify-center rounded-md text-rose-600 dark:text-rose-300" aria-hidden="true" hidden>{{ icons.up|safe }}</span><span class="sort-down inline-flex size-6 items-center justify-center rounded-md text-rose-600 dark:text-rose-300" aria-hidden="true" hidden>{{ icons.down|safe }}</span><span class="sort-neutral inline-flex size-6 items-center justify-center rounded-md text-slate-500 dark:text-slate-400" aria-hidden="true">{{ icons.neutral|safe }}</span></button></th>
+              <th scope="col" aria-sort="none" class="font-normal w-32 text-right sm:w-56 p-0"><button type="button" data-sort="modified" disabled class="flex w-full items-center justify-end gap-2 rounded enabled:cursor-pointer enabled:hover:text-rose-700 dark:enabled:hover:text-rose-300 px-3 py-3 sm:px-5 focus-visible:-outline-offset-2"><span>Modified</span><span class="sort-up inline-flex size-6 items-center justify-center rounded-md text-rose-600 dark:text-rose-300" aria-hidden="true" hidden>{{ icons.up|safe }}</span><span class="sort-down inline-flex size-6 items-center justify-center rounded-md text-rose-600 dark:text-rose-300" aria-hidden="true" hidden>{{ icons.down|safe }}</span><span class="sort-neutral inline-flex size-6 items-center justify-center rounded-md text-slate-500 dark:text-slate-400" aria-hidden="true">{{ icons.neutral|safe }}</span></button></th>
+            </tr>
+          </thead>
+          <tbody id="entries">
+            {% if let Some(href) = parent %}
+            <tr data-parent="true" class="relative border-b border-stone-100 last:border-0 hover:bg-rose-50 dark:border-slate-800 dark:hover:bg-slate-800">
+              <td class="px-3 py-4 sm:px-5"><a href="{{ href }}" aria-label="Parent directory" class="row-link flex min-w-0 items-center gap-2 sm:gap-3"><span class="shrink-0 text-rose-600 dark:text-rose-300" aria-hidden="true">{{ icons.parent|safe }}</span><span class="font-medium">..</span></a></td>
+              <td class="px-2 py-4 text-right tabular-nums text-slate-500 dark:text-slate-400 sm:px-3">—</td>
+              <td class="px-3 py-4 text-right tabular-nums text-slate-500 dark:text-slate-400 sm:px-5">—</td>
+            </tr>
+            {% endif %}
+            {% for entry in entries %}
+            <tr data-name="{{ entry.name }}" data-directory="{{ entry.directory }}" data-size="{{ entry.bytes }}" data-modified="{{ entry.modified }}" class="relative border-b border-stone-100 last:border-0 hover:bg-rose-50 dark:border-slate-800 dark:hover:bg-slate-800">
+              <td class="px-3 py-4 sm:px-5"><a href="{{ entry.href }}" class="row-link flex min-w-0 items-center gap-2 sm:gap-3"><span class="shrink-0 text-rose-600 dark:text-rose-300" aria-hidden="true">{{ entry.icon|safe }}</span><span class="min-w-0 break-words font-medium">{{ entry.name }}{% if entry.directory %}<span class="text-slate-400">/</span>{% endif %}</span></a></td>
+              <td class="px-2 py-4 text-right text-sm tabular-nums text-slate-500 dark:text-slate-400 sm:px-3">{{ entry.size }}</td>
+              <td class="px-3 py-4 text-right text-sm tabular-nums text-slate-500 dark:text-slate-400 sm:px-5">{% if let Some(datetime) = entry.datetime %}<time datetime="{{ datetime }}">{{ entry.time }}</time>{% else %}{{ entry.time }}{% endif %}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% if entries.is_empty() %}<p class="px-5 py-14 text-center text-sm text-slate-500 dark:text-slate-400">This directory is empty.</p>{% endif %}
+    </section>
+    <footer class="mt-5 flex justify-end gap-4 text-sm text-slate-500 dark:text-slate-400"><span>{{ entries.len() }} {% if entries.len() == 1 %}item{% else %}items{% endif %}</span></footer>
+  </main>
+  <script>{{ js|safe }}</script>
+</body>
+</html>

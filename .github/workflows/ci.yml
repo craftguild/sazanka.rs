@@ -1,0 +1,88 @@
+name: Native qualification
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      installer_version:
+        description: Published public release version to install and uninstall
+        required: false
+        type: string
+permissions:
+  contents: read
+jobs:
+  native:
+    name: Native ${{ matrix.target }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-15
+            target: aarch64-apple-darwin
+          - os: ubuntu-24.04
+            target: x86_64-unknown-linux-gnu
+    runs-on: ${{ matrix.os }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      SAZANKA_REQUIRE_CLEAN: '1'
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '24'
+          cache: npm
+      - name: Prepare native tools
+        shell: bash
+        run: |
+          rustup toolchain install 1.95.0 --profile minimal --component rustfmt,clippy
+          test "$(rustc -vV | sed -n 's/^host: //p')" = '${{ matrix.target }}'
+          cargo install tokei --version 15.0.0 --locked --root "$RUNNER_TEMP/sazanka-tools" --target-dir "$RUNNER_TEMP/sazanka-tokei"
+          echo "$RUNNER_TEMP/sazanka-tools/bin" >> "$GITHUB_PATH"
+          make setup
+      - name: Prepare Linux browser libraries
+        if: runner.os == 'Linux'
+        run: npx playwright install-deps chromium
+      - name: Quality and browser acceptance
+        run: make check
+      - name: Actual native debug artifact
+        run: make acceptance PROFILE=debug ACCEPTANCE_ARGS='--gate artifact'
+      - name: Actual native release artifact
+        run: make acceptance ACCEPTANCE_ARGS='--gate artifact'
+      - name: Record native runtime dependencies
+        shell: bash
+        run: |
+          uname -a > target/native-runtime.txt
+          if test '${{ runner.os }}' = macOS; then
+            sw_vers >> target/native-runtime.txt
+            otool -L target/${{ matrix.target }}/release/sazanka >> target/native-runtime.txt
+            vtool -show-build target/${{ matrix.target }}/release/sazanka >> target/native-runtime.txt
+          else
+            cat /etc/os-release >> target/native-runtime.txt
+            ldd --version >> target/native-runtime.txt
+            ldd target/${{ matrix.target }}/release/sazanka >> target/native-runtime.txt
+            objdump -T target/${{ matrix.target }}/release/sazanka | grep GLIBC_ >> target/native-runtime.txt
+          fi
+      - name: Package verified release outputs
+        run: make package PACKAGE_ARGS='--output target/release-assets'
+      - name: Published public installer acceptance
+        if: inputs.installer_version != ''
+        env:
+          SAZANKA_INSTALL_VERSION: ${{ inputs.installer_version }}
+        run: make acceptance ACCEPTANCE_ARGS='--gate installer'
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: native-${{ matrix.target }}-${{ github.sha }}
+          path: |
+            target/release-assets/
+            target/native-runtime.txt
+          if-no-files-found: error
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        if: always()
+        with:
+          name: browser-${{ matrix.target }}-${{ github.sha }}
+          path: test-results/
+          if-no-files-found: error

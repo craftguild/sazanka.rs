@@ -1,0 +1,141 @@
+schema_version = 2
+standards_version = "0.1.0"
+rust_output_layout = "standard"
+
+[[artifacts]]
+id = "sazanka"
+command = "sazanka"
+project = "sazanka.rs"
+kind = "rust"
+manifest = "Cargo.toml"
+lockfile = "Cargo.lock"
+package = "sazanka"
+supplemental = "assets/supplemental.json"
+inputs = ["rust-toolchain.toml", "package.json", "package-lock.json", "scripts/assets.mjs"]
+input_dirs = ["assets", "web", "templates", ".generated"]
+[artifacts.build]
+toolchain = "1.95.0"
+[[artifacts.build.hooks]]
+id = "index-assets"
+stage = "prepare"
+argv = ["npm", "run", "build"]
+inputs = ["package.json", "package-lock.json", "scripts/assets.mjs", "assets/tailwind-LICENSE", "assets/lucide-LICENSE", "assets/ibm-plex-LICENSE.txt"]
+input_dirs = ["web", "templates"]
+output_dirs = [".generated"]
+
+[[releases]]
+id = "sazanka"
+initial_version = "0.1.0"
+tag_prefix = "v"
+notes = "docs/releases"
+paths = ["Cargo.toml", "Cargo.lock", "src", "build.rs", "assets", "web", "templates", "scripts", "tests", "docs", "README.md", "Makefile", "craftguild.toml", "package.json", "package-lock.json", "rust-toolchain.toml", ".github"]
+[[releases.cargo]]
+manifest = "Cargo.toml"
+lockfile = "Cargo.lock"
+packages = ["sazanka"]
+
+[[installers]]
+artifact = "sazanka"
+repository = "craftguild/sazanka.rs"
+release_group = "sazanka"
+transport = "curl"
+output = "scripts/install.sh"
+
+[[policies]]
+kind = "publication"
+repository = "craftguild/sazanka.rs"
+manifest = "Cargo.toml"
+npm_lockfiles = ["package-lock.json"]
+
+[[sources]]
+pattern = "src/**"
+role = "implementation"
+reason = "CLI, foreground lifetime, capability filesystem, HTTP, index and access logging"
+[[sources]]
+pattern = "build.rs"
+role = "implementation"
+reason = "Verify prepared build identity and embed the sealed SBOM"
+[[sources]]
+pattern = "web/**"
+role = "implementation"
+reason = "Embedded directory index styling and safe DOM interactions"
+[[sources]]
+pattern = "templates/**"
+role = "implementation"
+reason = "Askama HTML document and escaped entry rendering"
+[[sources]]
+pattern = "scripts/**"
+role = "implementation"
+reason = "Asset generation, setup orchestration and generated public installer"
+[[sources]]
+pattern = "*.config.js"
+role = "implementation"
+reason = "Frontend lint and browser test configuration"
+[[sources]]
+pattern = "Makefile"
+role = "implementation"
+reason = "Thin canonical engine entry and dependency setup"
+[[sources]]
+pattern = "standards/**"
+role = "implementation"
+reason = "Pinned engine verification and shared Make dispatch"
+[[sources]]
+pattern = ".github/workflows/**"
+role = "implementation"
+reason = "Native CI and release asset orchestration"
+[[sources]]
+pattern = "tests/ui/**"
+role = "test"
+reason = "Playwright index interaction and browser acceptance"
+[[sources]]
+pattern = "tests/*.rs"
+role = "test"
+reason = "Rust product and artifact acceptance assertions"
+[[sources]]
+pattern = "tests/common/**"
+role = "test-helper"
+reason = "Owned temporary roots, child processes and listener setup for Rust tests"
+[[sources]]
+pattern = "docs/**"
+role = "documentation"
+reason = "Design, ADRs and operational documentation"
+[[sources]]
+pattern = ".agents/**"
+role = "documentation"
+reason = "Repository agent instructions and skill interface metadata, with no product executable code"
+
+[[adapters]]
+language = "rust"
+test = ["cargo", "test", "--locked", "--release"]
+format = ["cargo", "fmt", "--all", "--check"]
+lint = ["cargo", "clippy", "--locked", "--release", "--all-targets", "--", "-D", "warnings"]
+[[adapters]]
+language = "npm"
+test = ["npm", "test"]
+typecheck = ["npm", "run", "typecheck"]
+lint = ["npm", "run", "lint"]
+
+[[operations]]
+name = "test"
+artifact = "sazanka"
+build = ["sazanka"]
+[[operations]]
+name = "check"
+artifact = "sazanka"
+build = ["sazanka"]
+[[operations]]
+name = "acceptance"
+artifact = "sazanka"
+build = ["sazanka"]
+
+[[commands]]
+id = "artifact"
+purpose = "Verify the actual selected native executable, embedded assets and SBOM"
+phase = "acceptance"
+argv = ["sh", "scripts/artifact-acceptance.sh"]
+
+[[commands]]
+id = "installer"
+purpose = "Install and uninstall the public native release in a temporary destination"
+phase = "acceptance"
+argv = ["sh", "scripts/installer-acceptance.sh"]
