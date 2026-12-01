@@ -64,6 +64,10 @@ Without `--enable-index`, a directory without an index document returns 403.
 The index offers sorting through Name, Size and Modified column headings, type-specific file icons, breadcrumbs and keyboard navigation.
 Its IBM Plex Mono fonts with Japanese fallback, Lucide SVG icons, CSS and JavaScript are embedded in the executable.
 
+The index provides uncached hover and keyboard-focus previews for JPEG, PNG, GIF, WebP and the first page of PDF files.
+A magnifier after the filename marks eligible files, and the preview bubble appears above or below the pointer according to available space.
+See [operation](docs/guides/operation.md) for preview limits and failure behavior.
+
 Only peers matching an explicit `--trusted-proxy` CIDR can supply client IP metadata through Cloudflare's client-IP headers.
 The default trusts no peers.
 Use `--json` for JSON Lines access logs and diagnostics.
@@ -82,6 +86,7 @@ Pass the same `--bindir /absolute/path` to installation and uninstallation when 
 - HTTP only; authentication, uploads, application execution and TLS termination are outside this server.
 - Symbolic links, hidden path components and non-UTF-8 filesystem names are unpublished.
 - Directory listings are current observations, rather than atomic filesystem snapshots.
+- Previews accept inputs up to 32 MiB and raster images up to 25 million pixels; complex, invalid or unsupported PDF content may not preview.
 - A blocked access-log destination backpressures admission; output failure or unsuccessful shutdown flushing exits with failure.
 - Body-byte counts measure bytes handed to the HTTP transport, rather than client acknowledgments.
 
@@ -99,3 +104,4 @@ Do not include credentials or other secrets, and keep sensitive reports out of p
 
 Licensed under either [MIT](LICENSE-MIT) or [Apache-2.0](LICENSE-APACHE), at your option.
 Embedded Tailwind CSS, Lucide icons and IBM Plex fonts retain their respective MIT, ISC and OFL-1.1 notices.
+PDF fallback fonts and color profiles retain their BSD-3-Clause and CC0-1.0 notices in the embedded assets and SBOM.

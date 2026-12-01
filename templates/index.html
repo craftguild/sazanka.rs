@@ -22,7 +22,7 @@
           <thead class="border-b border-stone-200 bg-stone-50 text-sm text-slate-500 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400">
             <tr>
               <th scope="col" aria-sort="ascending" class="font-normal text-left p-0"><button type="button" data-sort="name" disabled class="flex w-full items-center gap-2 rounded text-left enabled:cursor-pointer enabled:hover:text-rose-700 dark:enabled:hover:text-rose-300 px-3 py-3 sm:px-5 focus-visible:-outline-offset-2"><span>Name</span><span class="sort-up inline-flex size-6 items-center justify-center rounded-md text-rose-600 dark:text-rose-300" aria-hidden="true">{{ icons.up|safe }}</span><span class="sort-down inline-flex size-6 items-center justify-center rounded-md text-rose-600 dark:text-rose-300" aria-hidden="true" hidden>{{ icons.down|safe }}</span><span class="sort-neutral inline-flex size-6 items-center justify-center rounded-md text-slate-500 dark:text-slate-400" aria-hidden="true" hidden>{{ icons.neutral|safe }}</span></button></th>
-              <th scope="col" aria-sort="none" class="font-normal w-24 text-right p-0"><button type="button" data-sort="size" disabled class="flex w-full items-center justify-end gap-2 rounded enabled:cursor-pointer enabled:hover:text-rose-700 dark:enabled:hover:text-rose-300 px-2 py-3 sm:px-3 focus-visible:-outline-offset-2"><span>Size</span><span class="sort-up inline-flex size-6 items-center justify-center rounded-md text-rose-600 dark:text-rose-300" aria-hidden="true" hidden>{{ icons.up|safe }}</span><span class="sort-down inline-flex size-6 items-center justify-center rounded-md text-rose-600 dark:text-rose-300" aria-hidden="true" hidden>{{ icons.down|safe }}</span><span class="sort-neutral inline-flex size-6 items-center justify-center rounded-md text-slate-500 dark:text-slate-400" aria-hidden="true">{{ icons.neutral|safe }}</span></button></th>
+              <th scope="col" aria-sort="none" class="font-normal w-28 text-right p-0"><button type="button" data-sort="size" disabled class="flex w-full items-center justify-end gap-2 rounded enabled:cursor-pointer enabled:hover:text-rose-700 dark:enabled:hover:text-rose-300 px-2 py-3 sm:px-3 focus-visible:-outline-offset-2"><span>Size</span><span class="sort-up inline-flex size-6 items-center justify-center rounded-md text-rose-600 dark:text-rose-300" aria-hidden="true" hidden>{{ icons.up|safe }}</span><span class="sort-down inline-flex size-6 items-center justify-center rounded-md text-rose-600 dark:text-rose-300" aria-hidden="true" hidden>{{ icons.down|safe }}</span><span class="sort-neutral inline-flex size-6 items-center justify-center rounded-md text-slate-500 dark:text-slate-400" aria-hidden="true">{{ icons.neutral|safe }}</span></button></th>
               <th scope="col" aria-sort="none" class="font-normal w-32 text-right sm:w-56 p-0"><button type="button" data-sort="modified" disabled class="flex w-full items-center justify-end gap-2 rounded enabled:cursor-pointer enabled:hover:text-rose-700 dark:enabled:hover:text-rose-300 px-3 py-3 sm:px-5 focus-visible:-outline-offset-2"><span>Modified</span><span class="sort-up inline-flex size-6 items-center justify-center rounded-md text-rose-600 dark:text-rose-300" aria-hidden="true" hidden>{{ icons.up|safe }}</span><span class="sort-down inline-flex size-6 items-center justify-center rounded-md text-rose-600 dark:text-rose-300" aria-hidden="true" hidden>{{ icons.down|safe }}</span><span class="sort-neutral inline-flex size-6 items-center justify-center rounded-md text-slate-500 dark:text-slate-400" aria-hidden="true">{{ icons.neutral|safe }}</span></button></th>
             </tr>
           </thead>
@@ -30,14 +30,14 @@
             {% if let Some(href) = parent %}
             <tr data-parent="true" class="relative border-b border-stone-100 last:border-0 hover:bg-rose-50 dark:border-slate-800 dark:hover:bg-slate-800">
               <td class="px-3 py-4 sm:px-5"><a href="{{ href }}" aria-label="Parent directory" class="row-link flex min-w-0 items-center gap-2 sm:gap-3"><span class="shrink-0 text-rose-600 dark:text-rose-300" aria-hidden="true">{{ icons.parent|safe }}</span><span class="font-medium">..</span></a></td>
-              <td class="px-2 py-4 text-right tabular-nums text-slate-500 dark:text-slate-400 sm:px-3">—</td>
+              <td class="whitespace-nowrap px-2 py-4 text-right tabular-nums text-slate-500 dark:text-slate-400 sm:px-3">—</td>
               <td class="px-3 py-4 text-right tabular-nums text-slate-500 dark:text-slate-400 sm:px-5">—</td>
             </tr>
             {% endif %}
             {% for entry in entries %}
-            <tr data-name="{{ entry.name }}" data-directory="{{ entry.directory }}" data-size="{{ entry.bytes }}" data-modified="{{ entry.modified }}" class="relative border-b border-stone-100 last:border-0 hover:bg-rose-50 dark:border-slate-800 dark:hover:bg-slate-800">
-              <td class="px-3 py-4 sm:px-5"><a href="{{ entry.href }}" class="row-link flex min-w-0 items-center gap-2 sm:gap-3"><span class="shrink-0 text-rose-600 dark:text-rose-300" aria-hidden="true">{{ entry.icon|safe }}</span><span class="min-w-0 break-words font-medium">{{ entry.name }}{% if entry.directory %}<span class="text-slate-400">/</span>{% endif %}</span></a></td>
-              <td class="px-2 py-4 text-right text-sm tabular-nums text-slate-500 dark:text-slate-400 sm:px-3">{{ entry.size }}</td>
+            <tr data-name="{{ entry.name }}" data-directory="{{ entry.directory }}" data-size="{{ entry.bytes }}" data-modified="{{ entry.modified }}" {% if entry.preview %}data-preview="true"{% endif %} class="relative border-b border-stone-100 last:border-0 hover:bg-rose-50 dark:border-slate-800 dark:hover:bg-slate-800">
+              <td class="px-3 py-4 sm:px-5"><a href="{{ entry.href }}" class="row-link flex min-w-0 items-center gap-2 sm:gap-3"><span class="shrink-0 text-rose-600 dark:text-rose-300" aria-hidden="true">{{ entry.icon|safe }}</span><span class="min-w-0 break-words font-medium">{{ entry.name }}{% if entry.directory %}<span class="text-slate-400">/</span>{% endif %}</span>{% if entry.preview %}<span class="preview-indicator shrink-0 text-slate-500 dark:text-slate-400" aria-hidden="true">{{ icons.preview|safe }}</span>{% endif %}</a></td>
+              <td class="whitespace-nowrap px-2 py-4 text-right text-sm tabular-nums text-slate-500 dark:text-slate-400 sm:px-3">{{ entry.size }}</td>
               <td class="px-3 py-4 text-right text-sm tabular-nums text-slate-500 dark:text-slate-400 sm:px-5">{% if let Some(datetime) = entry.datetime %}<time datetime="{{ datetime }}">{{ entry.time }}</time>{% else %}{{ entry.time }}{% endif %}</td>
             </tr>
             {% endfor %}
@@ -48,6 +48,10 @@
     </section>
     <footer class="mt-5 flex justify-end gap-4 text-sm text-slate-500 dark:text-slate-400"><span>{{ entries.len() }} {% if entries.len() == 1 %}item{% else %}items{% endif %}</span></footer>
   </main>
+  <aside id="preview" role="tooltip" hidden class="preview fixed z-50 rounded-md border border-stone-200 bg-white p-2 text-sm text-slate-600 shadow-lg dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300">
+    <p class="preview-status px-2 py-3" role="status"><span class="sr-only">Loading preview…</span></p>
+    <img class="preview-image block rounded" hidden alt="">
+  </aside>
   <script>{{ js|safe }}</script>
 </body>
 </html>

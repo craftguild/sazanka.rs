@@ -3,9 +3,9 @@ use serde_json::Value;
 use sha2::{Digest, Sha256};
 use std::{fs, path::PathBuf, process::Command};
 
-#[test]
+#[tokio::test]
 #[ignore = "requires the engine-produced native artifact; run make acceptance"]
-fn selected_native_binary_matches_its_receipt_sbom_and_assets() {
+async fn selected_native_binary_matches_its_receipt_sbom_and_assets() {
     let receipt: Value =
         serde_json::from_slice(&fs::read(".craftguild/sazanka/receipt.json").unwrap()).unwrap();
     let output = PathBuf::from(receipt["context"]["output"].as_str().unwrap());
@@ -66,6 +66,8 @@ fn selected_native_binary_matches_its_receipt_sbom_and_assets() {
         ("lucide-static", "ISC"),
         ("IBM Plex Sans JP", "OFL-1.1"),
         ("IBM Plex Mono", "OFL-1.1"),
+        ("PDF base fonts", "BSD-3-Clause"),
+        ("PDF color profiles", "CC0-1.0"),
     ] {
         let component = sbom["components"]
             .as_array()
@@ -86,8 +88,47 @@ fn selected_native_binary_matches_its_receipt_sbom_and_assets() {
     assert!(html.contains("data:font/woff2;base64,"));
     assert!(html.contains("Lucide icons"));
     assert!(html.contains("SIL OPEN FONT LICENSE"));
+    assert!(html.contains("Copyright 2014 PDFium Authors"));
+    assert!(html.contains("CC0 1.0 Universal"));
     for icon in ["file-image", "file-code-corner", "file-question-mark"] {
         let svg = fs::read_to_string(format!(".generated/icons/{icon}.svg")).unwrap();
         assert!(html.contains(&svg), "embedded type icon {icon}");
+    }
+    assert!(html.contains(&fs::read_to_string(".generated/icons/search.svg").unwrap()));
+    use tokio::io::AsyncWriteExt;
+    for (kind, source, dimensions) in [
+        (
+            "image",
+            include_bytes!("fixtures/preview.png").as_slice(),
+            (320, 240),
+        ),
+        (
+            "pdf",
+            include_bytes!("fixtures/preview.pdf").as_slice(),
+            (160, 100),
+        ),
+    ] {
+        let mut child = tokio::process::Command::new(&output)
+            .args(["__sazanka_preview", kind])
+            .env("PATH", "")
+            .stdin(std::process::Stdio::piped())
+            .stdout(std::process::Stdio::piped())
+            .kill_on_drop(true)
+            .spawn()
+            .unwrap();
+        let mut stdin = child.stdin.take().unwrap();
+        stdin.write_all(source).await.unwrap();
+        drop(stdin);
+        let preview =
+            tokio::time::timeout(std::time::Duration::from_secs(3), child.wait_with_output())
+                .await
+                .unwrap()
+                .unwrap();
+        assert!(
+            preview.status.success(),
+            "Actual artifact {kind} worker failed"
+        );
+        let decoded = image::load_from_memory(&preview.stdout).unwrap();
+        assert_eq!((decoded.width(), decoded.height()), dimensions);
     }
 }

@@ -3,7 +3,7 @@ use common::{Server, binary};
 use std::{
     fs,
     io::{Read, Write},
-    net::{TcpListener, TcpStream},
+    net::{Shutdown, TcpListener, TcpStream},
     process::{Command, Stdio},
     time::{Duration, Instant},
 };
@@ -169,9 +169,15 @@ fn active_stream_is_aborted_at_the_first_signal_deadline() {
 #[test]
 fn closed_stdout_terminates_with_failure() {
     let root = tempfile::tempdir().unwrap();
-    let (read, write) = std::io::pipe().unwrap();
+    let (read, write) = std::os::unix::net::UnixStream::pair().unwrap();
+    let mut server = Server::start_output(
+        root.path(),
+        &[],
+        Stdio::from(std::os::fd::OwnedFd::from(write)),
+    );
+    // Shutdown affects inherited peer handles too, unlike dropping one reader.
+    read.shutdown(Shutdown::Both).unwrap();
     drop(read);
-    let mut server = Server::start_output(root.path(), &[], Stdio::from(write));
     let _ = server.raw("/missing");
     assert_eq!(server.wait().code(), Some(1));
     let diagnostics: Vec<_> = server.diagnostics.try_iter().collect();

@@ -95,6 +95,7 @@ There is no persistent business entity or state to recover, so no database or du
 
 Support GET and HEAD; other parsed methods return 405 with `Allow: GET, HEAD` before filesystem access.
 Use only the URI path for file lookup; retain the original path and query for logging and redirects.
+The exact query `sazanka-preview=1` selects the generated-index thumbnail extension described in ADR-004; other query strings retain ordinary static-file behavior.
 Percent-decode each path component once before validation, never recursively, and treat `+` as a literal plus.
 Reject malformed percent encoding and invalid UTF-8 with 400.
 Reject `.` and `..`, any dot-prefixed component, NUL, backslash and a slash decoded inside one component with 404.
@@ -174,6 +175,7 @@ Render these fixed inline SVGs on the server so type-specific icons also work wi
 This is advisory listing metadata, with no runtime file command, libmagic installation, path-based reopen or whole-file read; it does not change the extension-based HTTP Content-Type contract.
 Propagate actual read failures through the existing filesystem error path rather than representing them as an unknown format.
 Use three responsive columns for Name, Size and Modified, with contained horizontal scrolling if needed and no page-wide horizontal overflow.
+Keep each formatted Size value and its unit on one line, with enough column width for common long values.
 The footer contains only the item count.
 The page title joins the breadcrumb labels with ` > `, showing `Home` at the root and titles such as `Home > release > xxx` below it, with no product label.
 These presentation decisions follow the owner's 2026-11-29 feedback and supersede the initial search/selector presentation.
@@ -182,14 +184,26 @@ Use neutral stone/slate surfaces and a restrained rose accent inspired by sazank
 Use a rounded-md table frame, restrained shadow-sm treatment and IBM Plex Mono as the primary typeface throughout the generated index, with embedded IBM Plex Sans JP as the Japanese glyph fallback.
 Embed the complete Regular and Medium WOFF2 faces from both pinned official font packages as data URLs, retaining the OFL-1.1 notice.
 Support desktop and narrow mobile layouts, system light/dark preference, visible keyboard focus, accessible control labels and readable contrast.
-Do not add thumbnails, file previews or remote fonts and icon services.
+Provide uncached hover/focus previews for eligible JPEG, PNG, GIF, WebP and PDF files, following [ADR-004](adr/0004-uncached-media-previews.md).
+Place a fixed Lucide search icon immediately after each eligible filename; the row remains a native link.
+After a 300ms hover delay, fetch a newly generated PNG fitting within 320 by 320 pixels and show it in a noninteractive bubble whose arrow points at the cursor tip.
+While generation is pending, show a rose loading circle and retain the loading status as screen-reader-only text; respect reduced-motion preference.
+Choose above or below according to the larger available viewport space, clamp the bubble within the viewport and keep its direction stable until dismissal.
+Keyboard focus uses the link as its anchor; touch navigation does not trigger hover previews.
+Dismiss on leave, blur, Escape, scroll, resize, sorting or navigation; abort pending fetches, revoke the current blob URL and ignore stale completions.
+Do not retain thumbnails or parsed documents between interactions, and do not fetch remote fonts or icon services.
+The exact preview query requires `--enable-index`, returns 404 for unpublished paths/directories, 415 for unsupported formats, 413 for size/pixel limits, 422 for invalid media, 503 when busy and 504 when generation exceeds two seconds.
+GET and HEAD thumbnail requests use the same generation/headers, with no response body for HEAD; successful PNG responses use `Cache-Control: no-store` and `X-Content-Type-Options: nosniff`.
+Limit each server to one generator, 32 MiB encoded input, 25 million raster source pixels and 512 KiB encoded output, using a short-lived same-binary child and the already safely opened file handle.
+PDF parsing/rendering is isolated from the server and killed on timeout/cancellation; the limits are not an absolute PDF heap quota.
+No thumbnail disk or memory cache is introduced, and no universal 1–10ms latency is promised.
 
 HTML text and attributes must be escaped by their context; encode each filename as a URL segment rather than concatenating raw names into links.
 JavaScript reads inert escaped attributes and updates text through safe DOM APIs, never interpreting filenames as HTML.
 Keep JavaScript outside HTML attributes, use fixed embedded Lucide SVG icons, and avoid user-controlled inline CSS or script text.
 Embed the compiled CSS and fixed JavaScript into each generated page, avoiding reserved public asset URLs that could collide with document-root files.
 Only fixed build-owned CSS, JavaScript and Lucide SVG assets may bypass template text escaping; filenames and other request/filesystem values must never use an unescaped template insertion.
-Apply a generated-index-only Content Security Policy with hashes for the fixed script and stylesheet, data-only font sources, no external resource fetches and no inline event handlers.
+Apply a generated-index-only Content Security Policy with hashes for the fixed script and stylesheet, data-only font sources, same-origin preview connections, blob image sources, no external resource fetches and no inline event handlers.
 
 ### Asset build
 

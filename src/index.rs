@@ -19,6 +19,7 @@ pub struct Entry {
     href: String,
     directory: bool,
     icon: &'static str,
+    preview: bool,
     bytes: u64,
     size: String,
     modified: i128,
@@ -50,6 +51,7 @@ struct Icons {
     down: &'static str,
     parent: &'static str,
     chevron: &'static str,
+    preview: &'static str,
 }
 
 const ICONS: Icons = Icons {
@@ -59,6 +61,7 @@ const ICONS: Icons = Icons {
     down: include_str!("../.generated/icons/chevron-down.svg"),
     parent: include_str!("../.generated/icons/arrow-up-left.svg"),
     chevron: include_str!("../.generated/icons/chevron-right.svg"),
+    preview: include_str!("../.generated/icons/search.svg"),
 };
 
 pub fn render(dir: Dir, components: &[String]) -> io::Result<String> {
@@ -94,6 +97,7 @@ pub fn render(dir: Dir, components: &[String]) -> io::Result<String> {
                 if directory { "/" } else { "" }
             ),
             icon: icons::for_type(&kind),
+            preview: !directory && crate::preview::eligible(&kind, bytes),
             name,
             directory,
             bytes,
@@ -169,7 +173,7 @@ fn size(bytes: u64) -> String {
 pub fn csp() -> String {
     let hash = |text: &str| STANDARD.encode(Sha256::digest(text.as_bytes()));
     format!(
-        "default-src 'none'; font-src data:; script-src 'sha256-{}'; style-src 'sha256-{}'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+        "default-src 'none'; font-src data:; connect-src 'self'; img-src blob:; script-src 'sha256-{}'; style-src 'sha256-{}'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
         hash(JS),
         hash(CSS)
     )

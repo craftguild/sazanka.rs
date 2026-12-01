@@ -8,7 +8,7 @@
   },
   "scripts": {
     "build": "node scripts/assets.mjs",
-    "typecheck": "tsc --allowJs --checkJs --noEmit --lib es2023,dom --target es2023 --module nodenext --moduleResolution nodenext web/index.js",
+    "typecheck": "tsc --allowJs --checkJs --noEmit --lib es2023,dom --target es2023 --module nodenext --moduleResolution nodenext web/index.js web/preview.js",
     "lint": "eslint web tests/ui scripts/assets.mjs playwright.config.js",
     "test": "playwright test"
   },

@@ -39,6 +39,8 @@ Embedded Tailwind output, Lucide icons and IBM Plex fonts retain applicable lice
 File streaming and bounded logging are required resource properties; no numeric performance qualification is introduced.
 Native artifact and installer acceptance on each target remains a release condition, independent of this accepted design.
 
+ADR-004 extends this decision with uncached media previews and an internal same-executable generator process; the public executable and embedded-asset boundary remain unchanged.
+
 The foreground phases are transient process state, with stderr transition diagnostics and no persistent recovery entity.
 As explained in the design's process-lifetime section, a database, durable state-history model and Header-Detail aggregate would not serve the current requirements.
 

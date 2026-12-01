@@ -2,6 +2,7 @@ use crate::{
     filesystem::{Node, SafeRoot, is_unavailable, url},
     index,
     logging::{Completion, Diagnostics, Record},
+    preview,
 };
 use axum::{
     Extension, Router,
@@ -22,6 +23,7 @@ struct App {
     trusted: Vec<IpNet>,
     logs: mpsc::Sender<Record>,
     diagnostics: Diagnostics,
+    previews: preview::Generator,
 }
 
 pub fn router(
@@ -37,6 +39,7 @@ pub fn router(
         trusted,
         logs,
         diagnostics,
+        previews: preview::Generator::default(),
     })
 }
 
@@ -51,7 +54,16 @@ async fn handle(
     let record = Record::new(&request, peer.ip(), &app.trusted);
     let completion = Completion::new(permit, record);
     let head = request.method() == Method::HEAD;
+    let preview_request = request.uri().query() == Some(preview::QUERY);
     let mut response = dispatch(&app, request).await;
+    if preview_request {
+        response
+            .headers_mut()
+            .insert(header::CACHE_CONTROL, "no-store".parse().unwrap());
+        response
+            .headers_mut()
+            .insert("X-Content-Type-Options", "nosniff".parse().unwrap());
+    }
     if head {
         *response.body_mut() = Body::empty();
     }
@@ -77,6 +89,10 @@ async fn dispatch(app: &App, mut request: Request<Body>) -> Response<Body> {
         Ok(parts) => parts,
         Err(status) => return error(status),
     };
+    let preview_request = request.uri().query() == Some(preview::QUERY);
+    if preview_request && !app.enable_index {
+        return error(StatusCode::NOT_FOUND);
+    }
     let root = app.root.clone();
     let parts = components.clone();
     let node = match tokio::task::spawn_blocking(move || root.resolve(&parts)).await {
@@ -84,6 +100,12 @@ async fn dispatch(app: &App, mut request: Request<Body>) -> Response<Body> {
         Ok(Err(error)) => return fs_error(app, error),
         Err(error) => return fs_error(app, std::io::Error::other(error)),
     };
+    if preview_request {
+        let Node::File(file) = node else {
+            return error(StatusCode::NOT_FOUND);
+        };
+        return thumbnail(app, file, components.last().cloned().unwrap_or_default()).await;
+    }
     if let Node::Directory(dir) = node {
         if !request.uri().path().ends_with('/') {
             let mut location = url::directory(&components);
@@ -132,6 +154,60 @@ async fn dispatch(app: &App, mut request: Request<Body>) -> Response<Body> {
         };
     }
     file(app, request).await
+}
+
+async fn thumbnail(app: &App, mut file: std::fs::File, name: String) -> Response<Body> {
+    let prepared = tokio::task::spawn_blocking(move || {
+        use std::io::Seek;
+        let size = file.metadata()?.len();
+        if size > preview::MAX_INPUT {
+            return Ok((file, size, None));
+        }
+        let mime = crate::file_type::detect(&name, &mut file)?;
+        file.rewind()?;
+        Ok::<_, std::io::Error>((file, size, preview::kind(&mime)))
+    })
+    .await;
+    let (file, size, kind) = match prepared {
+        Ok(Ok(value)) => value,
+        Ok(Err(failure)) => return fs_error(app, failure),
+        Err(failure) => return fs_error(app, std::io::Error::other(failure)),
+    };
+    let result = if size > preview::MAX_INPUT {
+        Err(StatusCode::PAYLOAD_TOO_LARGE)
+    } else if let Some(kind) = kind {
+        app.previews.generate(file, kind).await
+    } else {
+        Err(StatusCode::UNSUPPORTED_MEDIA_TYPE)
+    };
+    match result {
+        Ok(bytes) => Response::builder()
+            .status(StatusCode::OK)
+            .header(header::CONTENT_TYPE, "image/png")
+            .header(header::CONTENT_LENGTH, bytes.len())
+            .header(header::CACHE_CONTROL, "no-store")
+            .header("X-Content-Type-Options", "nosniff")
+            .body(Body::from(bytes))
+            .unwrap(),
+        Err(status) => {
+            app.diagnostics.event(
+                "warn",
+                "preview_unavailable",
+                "Thumbnail generation did not complete",
+                json!({"status":status.as_u16()}),
+            );
+            let mut response = error(status);
+            response
+                .headers_mut()
+                .insert(header::CACHE_CONTROL, "no-store".parse().unwrap());
+            if status == StatusCode::SERVICE_UNAVAILABLE {
+                response
+                    .headers_mut()
+                    .insert(header::RETRY_AFTER, "1".parse().unwrap());
+            }
+            response
+        }
+    }
 }
 
 async fn file(app: &App, request: Request<Body>) -> Response<Body> {

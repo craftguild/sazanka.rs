@@ -5,14 +5,18 @@ mkdirSync('.generated/icons', { recursive: true });
 execFileSync('node_modules/.bin/tailwindcss', ['-i', 'web/input.css', '-o', '.generated/index.css', '--minify'], { stdio: 'inherit' });
 appendFileSync('.generated/index.css', `\n/*\n${readFileSync('assets/tailwind-LICENSE', 'utf8')}*/\n`);
 appendFileSync('.generated/index.css', `\n/* Lucide icons\n${readFileSync('assets/lucide-LICENSE', 'utf8')}*/\n`);
+for (const notice of ['assets/hayro-fonts-LICENSE', 'assets/hayro-icc-LICENSE']) {
+  appendFileSync('.generated/index.css', `\n/* PDF rendering assets\n${readFileSync(notice, 'utf8')}*/\n`);
+}
 for (const icon of [
   'chevrons-up-down', 'house', 'folder', 'file', 'chevron-up', 'chevron-down', 'arrow-up-left', 'chevron-right',
   'file-image', 'file-music', 'file-video-camera', 'file-archive', 'file-code-corner', 'file-braces', 'file-cog',
-  'file-text', 'file-spreadsheet', 'file-chart-column', 'file-type-corner', 'file-database', 'file-terminal', 'file-question-mark',
+  'file-text', 'file-spreadsheet', 'file-chart-column', 'file-type-corner', 'file-database', 'file-terminal', 'file-question-mark', 'search',
 ]) {
   copyFileSync(`node_modules/lucide-static/icons/${icon}.svg`, `.generated/icons/${icon}.svg`);
 }
 copyFileSync('web/index.js', '.generated/index.js');
+appendFileSync('.generated/index.js', `\n${readFileSync('web/preview.js', 'utf8')}`);
 
 const fontFamilies = [
   ['IBM Plex Mono', 'node_modules/@ibm/plex-mono/fonts/complete/woff2/IBMPlexMono'],

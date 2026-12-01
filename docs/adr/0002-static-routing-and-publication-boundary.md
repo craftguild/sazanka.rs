@@ -39,6 +39,8 @@ Capability-backed open operations protect the boundary when a path is replaced w
 Directory observations are not transactional snapshots; content can change between listing and following a link.
 The implementation needs a small custom filesystem backend while retaining established HTTP streaming, conditional-request and range behavior.
 
+ADR-004 adds the exact generated-index preview query as a deliberate exception to ordinary file-response selection, retaining the same safely opened-file publication boundary.
+
 ## Alternatives considered
 
 Hiding names only in the index would still expose them through direct requests.

@@ -40,9 +40,10 @@
       ".generated/icons/file-type-corner.svg",
       ".generated/icons/file-database.svg",
       ".generated/icons/file-terminal.svg",
-      ".generated/icons/file-question-mark.svg"
+      ".generated/icons/file-question-mark.svg",
+      ".generated/icons/search.svg"
     ],
-    "evidence": "Twenty-two fixed Lucide SVG icons are copied from locked lucide-static 1.83.0 and embedded inline in the Askama page. The file-icon family follows the detected listing MIME type, with folder, unrecognized and generic fallbacks. Its full license is retained in the embedded stylesheet. No runtime icon fetch or library runtime is used."
+    "evidence": "Twenty-three fixed Lucide SVG icons are copied from locked lucide-static 1.83.0 and embedded inline in the Askama page. The file-icon family follows the detected listing MIME type, with folder, unrecognized and generic fallbacks. A search icon marks files eligible for uncached media previews. Its full license is retained in the embedded stylesheet. No runtime icon fetch or library runtime is used."
   },
   {
     "name": "IBM Plex Sans JP",
@@ -67,5 +68,27 @@
       "assets/ibm-plex-LICENSE.txt"
     ],
     "evidence": "Complete WOFF2 Regular (400) and Medium (500) faces from locked @ibm/plex-mono 2.5.0 are embedded as data URLs for the primary index font. The package OFL notice is byte-identical to the retained common IBM Plex license. IBM Plex Sans JP remains the embedded Japanese fallback. No font request leaves the document, and no npm telemetry code is shipped."
+  },
+  {
+    "name": "PDF base fonts",
+    "version": "0.5.0",
+    "type": "library",
+    "reference": "sazanka:embedded:pdf-base-fonts",
+    "license": "BSD-3-Clause",
+    "files": [
+      "assets/hayro-fonts-LICENSE"
+    ],
+    "evidence": "The embed-fonts feature of pinned hayro-font0.5.0 embeds its fourteen Foxit PFB base fonts in the executable. Their exact PDFium copyright/license notice from that crate is retained in the embedded index stylesheet; no system fonts are required."
+  },
+  {
+    "name": "PDF color profiles",
+    "version": "0.9.0",
+    "type": "library",
+    "reference": "sazanka:embedded:pdf-color-profiles",
+    "license": "CC0-1.0",
+    "files": [
+      "assets/hayro-icc-LICENSE"
+    ],
+    "evidence": "Pinned hayro-interpret0.9.0 embeds CGATS001Compat-v2-micro.icc from Compact-ICC-Profiles and its LCMS2-generated LAB.icc; its assets README declares both CC0-1.0. The crate CC0 notice is retained in the embedded stylesheet."
   }
 ]

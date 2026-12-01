@@ -19,7 +19,7 @@ toolchain = "1.95.0"
 id = "index-assets"
 stage = "prepare"
 argv = ["npm", "run", "build"]
-inputs = ["package.json", "package-lock.json", "scripts/assets.mjs", "assets/tailwind-LICENSE", "assets/lucide-LICENSE", "assets/ibm-plex-LICENSE.txt"]
+inputs = ["package.json", "package-lock.json", "scripts/assets.mjs", "assets/tailwind-LICENSE", "assets/lucide-LICENSE", "assets/ibm-plex-LICENSE.txt", "assets/hayro-fonts-LICENSE", "assets/hayro-icc-LICENSE"]
 input_dirs = ["web", "templates"]
 output_dirs = [".generated"]
 
@@ -95,6 +95,10 @@ reason = "Rust product and artifact acceptance assertions"
 pattern = "tests/common/**"
 role = "test-helper"
 reason = "Owned temporary roots, child processes and listener setup for Rust tests"
+[[sources]]
+pattern = "tests/fixtures/**"
+role = "fixture"
+reason = "Small original raster/PDF media for native and browser preview acceptance"
 [[sources]]
 pattern = "docs/**"
 role = "documentation"

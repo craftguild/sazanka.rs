@@ -1,5 +1,25 @@
 # Operation
 
+## Media previews
+
+The generated index can preview JPEG, PNG, GIF, WebP and the first page of a PDF when `--enable-index` is enabled.
+A Lucide magnifier follows eligible filenames; hover briefly or focus the file link with the keyboard to request a preview.
+The noninteractive bubble points at the cursor and uses the side with more vertical space, while clicking anywhere in the row still opens the original file.
+Touch navigation opens files normally.
+
+Every interaction generates a fresh PNG fitting within 320 by 320 pixels; decoded images, parsed PDFs and generated thumbnails are not cached between requests.
+The browser also avoids response caching and releases its current blob URL on dismissal.
+The exact query `?sazanka-preview=1` selects the thumbnail response on an existing published file; all other queries keep ordinary static-file behavior.
+Hidden paths, symlinks and special files remain unpublished, and no reserved asset pathname is introduced.
+
+Generation uses the safely opened file in a short-lived child of the same executable, with no external PDF tool or runtime download.
+Each server admits one generator at a time, with a two-second deadline, a 32 MiB input limit, a 25-million-pixel raster limit and a 512 KiB PNG output limit.
+These limits do not establish an absolute PDF heap quota or a universal 1–10ms response time; compressed PDF resources can require more temporary memory inside the child.
+An unavailable preview leaves ordinary file access unchanged.
+Preview errors use 413 for input/pixel limits, 415 for unsupported media, 422 for invalid rendering, 503 when busy and 504 on the generation deadline.
+GET and HEAD use the same generation/headers, with an empty body for HEAD; preview responses use `Cache-Control: no-store`.
+Escape, scrolling, resizing, sorting or leaving the interaction dismisses the bubble and cancels pending work.
+
 Run `sazanka serve --document-root PATH` in the foreground.
 Relative roots are relative to the invocation directory; the opened directory capability remains the root until the process exits.
 Replacing that pathname does not retarget a running process.

@@ -101,7 +101,11 @@ impl Server {
             if let Some(status) = self.child.try_wait().unwrap() {
                 return status;
             }
-            assert!(Instant::now() < deadline, "server failed to exit");
+            assert!(
+                Instant::now() < deadline,
+                "server failed to exit; diagnostics: {:?}",
+                self.diagnostics.try_iter().collect::<Vec<_>>()
+            );
             std::thread::sleep(Duration::from_millis(20));
         }
     }

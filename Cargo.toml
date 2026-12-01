@@ -18,6 +18,10 @@ cap-fs-ext = "=4.0.3"
 clap = { version = "4", features = ["derive"] }
 craftguild-cli = { git = "https://github.com/craftguild/standards.rs", rev = "be63eefb44a850a01f4cc065c66fff2fe558ee18" }
 file-format = { version = "=0.29.0", features = ["reader-txt"] }
+fast_image_resize = { version = "=6.2.0", features = ["image"] }
+hayro = { version = "=0.9.0", features = ["embed-fonts"] }
+image = { version = "=0.25.10", default-features = false, features = ["jpeg", "png", "gif", "webp"] }
+jpeg-decoder = { version = "=0.3.2", default-features = false }
 http-body = "1"
 http-body-util = "0.1"
 hyper = { version = "1", features = ["http1", "server"] }
