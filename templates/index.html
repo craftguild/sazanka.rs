@@ -17,13 +17,14 @@
       {% endfor %}
     </nav>
     <section aria-label="Directory contents" class="overflow-hidden rounded-md border border-stone-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
-      <div class="overflow-x-auto" role="region" aria-label="File list" tabindex="0">
-        <table class="w-full table-fixed border-collapse text-sm" aria-label="Files">
+      <div class="flex items-start">
+      <div id="file-list-scroll" class="min-w-0 flex-1 overflow-x-auto" role="region" aria-label="File list" tabindex="0">
+        <table id="file-list" class="w-full min-w-[33rem] table-fixed border-collapse text-sm" aria-label="Files">
           <thead class="border-b border-stone-200 bg-stone-50 text-sm text-slate-500 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400">
             <tr>
               <th scope="col" aria-sort="ascending" class="font-normal text-left p-0"><button type="button" data-sort="name" disabled class="flex w-full items-center gap-2 rounded text-left enabled:cursor-pointer enabled:hover:text-rose-700 dark:enabled:hover:text-rose-300 px-3 py-3 sm:px-5 focus-visible:-outline-offset-2"><span>Name</span><span class="sort-up inline-flex size-6 items-center justify-center rounded-md text-rose-600 dark:text-rose-300" aria-hidden="true">{{ icons.up|safe }}</span><span class="sort-down inline-flex size-6 items-center justify-center rounded-md text-rose-600 dark:text-rose-300" aria-hidden="true" hidden>{{ icons.down|safe }}</span><span class="sort-neutral inline-flex size-6 items-center justify-center rounded-md text-slate-500 dark:text-slate-400" aria-hidden="true" hidden>{{ icons.neutral|safe }}</span></button></th>
               <th scope="col" aria-sort="none" class="font-normal w-28 text-right p-0"><button type="button" data-sort="size" disabled class="flex w-full items-center justify-end gap-2 rounded enabled:cursor-pointer enabled:hover:text-rose-700 dark:enabled:hover:text-rose-300 px-2 py-3 sm:px-3 focus-visible:-outline-offset-2"><span>Size</span><span class="sort-up inline-flex size-6 items-center justify-center rounded-md text-rose-600 dark:text-rose-300" aria-hidden="true" hidden>{{ icons.up|safe }}</span><span class="sort-down inline-flex size-6 items-center justify-center rounded-md text-rose-600 dark:text-rose-300" aria-hidden="true" hidden>{{ icons.down|safe }}</span><span class="sort-neutral inline-flex size-6 items-center justify-center rounded-md text-slate-500 dark:text-slate-400" aria-hidden="true">{{ icons.neutral|safe }}</span></button></th>
-              <th scope="col" aria-sort="none" class="font-normal w-32 text-right sm:w-56 p-0"><button type="button" data-sort="modified" disabled class="flex w-full items-center justify-end gap-2 rounded enabled:cursor-pointer enabled:hover:text-rose-700 dark:enabled:hover:text-rose-300 px-3 py-3 sm:px-5 focus-visible:-outline-offset-2"><span>Modified</span><span class="sort-up inline-flex size-6 items-center justify-center rounded-md text-rose-600 dark:text-rose-300" aria-hidden="true" hidden>{{ icons.up|safe }}</span><span class="sort-down inline-flex size-6 items-center justify-center rounded-md text-rose-600 dark:text-rose-300" aria-hidden="true" hidden>{{ icons.down|safe }}</span><span class="sort-neutral inline-flex size-6 items-center justify-center rounded-md text-slate-500 dark:text-slate-400" aria-hidden="true">{{ icons.neutral|safe }}</span></button></th>
+              <th scope="col" aria-sort="none" class="font-normal w-56 text-right p-0"><button type="button" data-sort="modified" disabled class="flex w-full items-center justify-end gap-2 rounded enabled:cursor-pointer enabled:hover:text-rose-700 dark:enabled:hover:text-rose-300 px-3 py-3 sm:px-5 focus-visible:-outline-offset-2"><span>Modified</span><span class="sort-up inline-flex size-6 items-center justify-center rounded-md text-rose-600 dark:text-rose-300" aria-hidden="true" hidden>{{ icons.up|safe }}</span><span class="sort-down inline-flex size-6 items-center justify-center rounded-md text-rose-600 dark:text-rose-300" aria-hidden="true" hidden>{{ icons.down|safe }}</span><span class="sort-neutral inline-flex size-6 items-center justify-center rounded-md text-slate-500 dark:text-slate-400" aria-hidden="true">{{ icons.neutral|safe }}</span></button></th>
             </tr>
           </thead>
           <tbody id="entries">
@@ -35,14 +36,28 @@
             </tr>
             {% endif %}
             {% for entry in entries %}
-            <tr data-name="{{ entry.name }}" data-directory="{{ entry.directory }}" data-size="{{ entry.bytes }}" data-modified="{{ entry.modified }}" {% if entry.preview %}data-preview="true"{% endif %} class="relative border-b border-stone-100 last:border-0 hover:bg-rose-50 dark:border-slate-800 dark:hover:bg-slate-800">
-              <td class="px-3 py-4 sm:px-5"><a href="{{ entry.href }}" class="row-link flex min-w-0 items-center gap-2 sm:gap-3"><span class="shrink-0 text-rose-600 dark:text-rose-300" aria-hidden="true">{{ entry.icon|safe }}</span><span class="min-w-0 break-words font-medium">{{ entry.name }}{% if entry.directory %}<span class="text-slate-400">/</span>{% endif %}</span>{% if entry.preview %}<span class="preview-indicator shrink-0 text-slate-500 dark:text-slate-400" aria-hidden="true">{{ icons.preview|safe }}</span>{% endif %}</a></td>
+            <tr data-entry-id="{{ loop.index0 }}" data-name="{{ entry.name }}" data-directory="{{ entry.directory }}" data-size="{{ entry.bytes }}" data-modified="{{ entry.modified }}" {% if entry.preview %}data-preview="true"{% endif %} class="relative border-b border-stone-100 last:border-0 hover:bg-rose-50 dark:border-slate-800 dark:hover:bg-slate-800">
+              <td class="px-3 py-4 sm:px-5"><a href="{{ entry.href }}" class="row-link flex min-w-0 items-center gap-2 sm:gap-3"><span class="shrink-0 text-rose-600 dark:text-rose-300" aria-hidden="true">{{ entry.icon|safe }}</span><span class="min-w-0 truncate font-medium" title="{{ entry.name }}">{{ entry.name }}{% if entry.directory %}<span class="text-slate-400">/</span>{% endif %}</span></a></td>
               <td class="whitespace-nowrap px-2 py-4 text-right text-sm tabular-nums text-slate-500 dark:text-slate-400 sm:px-3">{{ entry.size }}</td>
-              <td class="px-3 py-4 text-right text-sm tabular-nums text-slate-500 dark:text-slate-400 sm:px-5">{% if let Some(datetime) = entry.datetime %}<time datetime="{{ datetime }}">{{ entry.time }}</time>{% else %}{{ entry.time }}{% endif %}</td>
+              <td class="whitespace-nowrap px-3 py-4 text-right text-sm tabular-nums text-slate-500 dark:text-slate-400 sm:px-5">{% if let Some(datetime) = entry.datetime %}<time datetime="{{ datetime }}">{{ entry.time }}</time>{% else %}{{ entry.time }}{% endif %}</td>
             </tr>
             {% endfor %}
           </tbody>
         </table>
+      </div>
+      <div id="preview-actions" hidden class="w-14 shrink-0 self-stretch border-l border-stone-200 bg-white dark:border-slate-800 dark:bg-slate-900">
+        <table class="w-full table-fixed border-collapse text-sm" aria-label="Preview actions">
+          <thead class="border-b border-stone-200 bg-stone-50 dark:border-slate-800 dark:bg-slate-900"><tr><th scope="col" aria-label="Preview" class="p-0 font-normal"></th></tr></thead>
+          <tbody id="actions">
+            {% if parent.is_some() %}<tr id="preview-action-parent" class="border-b border-stone-100 last:border-0 dark:border-slate-800"><td></td></tr>{% endif %}
+            {% for entry in entries %}
+            <tr id="preview-action-{{ loop.index0 }}" data-action-for="{{ entry.name }}" class="border-b border-stone-100 last:border-0 hover:bg-rose-50 dark:border-slate-800 dark:hover:bg-slate-800">
+              <td class="p-1">{% if entry.preview %}<a href="{{ entry.href }}" aria-label="Open {{ entry.name }}" class="preview-indicator preview-trigger text-slate-500 dark:text-slate-400"><span aria-hidden="true">{{ icons.preview|safe }}</span></a>{% endif %}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
       </div>
       {% if entries.is_empty() %}<p class="px-5 py-14 text-center text-sm text-slate-500 dark:text-slate-400">This directory is empty.</p>{% endif %}
     </section>
@@ -52,6 +67,13 @@
     <p class="preview-status px-2 py-3" role="status"><span class="sr-only">Loading preview…</span></p>
     <img class="preview-image block rounded" hidden alt="">
   </aside>
+  <dialog id="preview-sheet" aria-labelledby="preview-sheet-title" class="preview-sheet rounded-t-xl border border-stone-200 bg-white text-sm text-slate-800 shadow-lg dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200">
+    <header class="flex h-11 shrink-0 items-center gap-3 border-b border-stone-200 px-4 dark:border-slate-700">
+      <h2 id="preview-sheet-title" class="min-w-0 flex-1 truncate text-sm font-medium">Preview</h2>
+      <button type="button" data-preview-close autofocus aria-label="Close preview" class="inline-flex h-full w-11 shrink-0 items-center justify-center rounded-md text-slate-500 hover:bg-rose-50 hover:text-rose-700 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-rose-300"><span aria-hidden="true">{{ icons.close|safe }}</span></button>
+    </header>
+    <div class="preview-sheet-content"></div>
+  </dialog>
   <script>{{ js|safe }}</script>
 </body>
 </html>

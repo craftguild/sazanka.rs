@@ -3,9 +3,15 @@
 ## Media previews
 
 The generated index can preview JPEG, PNG, GIF, WebP and the first page of a PDF when `--enable-index` is enabled.
-A Lucide magnifier follows eligible filenames; hover briefly or focus the file link with the keyboard to request a preview.
-The noninteractive bubble points at the cursor and uses the side with more vertical space, while clicking anywhere in the row still opens the original file.
-Touch navigation opens files normally.
+A Lucide magnifier in the fixed action column marks eligible files; hover that cell briefly or focus its button with the keyboard to request a preview.
+The noninteractive bubble points at the cursor and uses the side with more vertical space, while clicking the metadata row still opens the original file.
+Name, Size and Modified scroll horizontally in the left table, while the right action table stays visible at every screen width.
+The outer container keeps the rounded frame and shadow; row heights and sorted order stay aligned between both tables.
+Filenames stay on one line and long labels end with an ellipsis; their full names remain in the link text and title.
+Size and Modified values also stay on one line, with horizontal scrolling for metadata on narrow screens.
+On phones and tablets, tap the magnifier button to open a preview sheet from the bottom of the screen; tapping the rest of the row still opens the original file.
+The sheet starts loading immediately and closes with its close button, a tap on the backdrop or Escape, returning focus to its magnifier button.
+It contains keyboard focus, prevents background scrolling and adapts to orientation changes; the button also works with a mouse or keyboard.
 
 Every interaction generates a fresh PNG fitting within 320 by 320 pixels; decoded images, parsed PDFs and generated thumbnails are not cached between requests.
 The browser also avoids response caching and releases its current blob URL on dismissal.
@@ -18,7 +24,8 @@ These limits do not establish an absolute PDF heap quota or a universal 1–10ms
 An unavailable preview leaves ordinary file access unchanged.
 Preview errors use 413 for input/pixel limits, 415 for unsupported media, 422 for invalid rendering, 503 when busy and 504 on the generation deadline.
 GET and HEAD use the same generation/headers, with an empty body for HEAD; preview responses use `Cache-Control: no-store`.
-Escape, scrolling, resizing, sorting or leaving the interaction dismisses the bubble and cancels pending work.
+Escape, scrolling, resizing, sorting or leaving the interaction dismisses the hover bubble and cancels pending work.
+Closing the preview sheet also cancels pending work and releases its current blob URL.
 
 Run `sazanka serve --document-root PATH` in the foreground.
 Relative roots are relative to the invocation directory; the opened directory capability remains the root until the process exits.
@@ -42,8 +49,9 @@ File icons prefer a specific extension-derived MIME type, then check a bounded f
 Type detection uses the safely opened file handle and embedded Rust code; it needs no external file command or runtime database.
 The listing classification does not change HTTP Content-Type headers.
 The table scrolls horizontally within its frame on narrow screens.
-Every listing row is clickable across its full area, with a native link for keyboard and browser link actions.
+Every metadata row is clickable across its full area, with a native link for keyboard and browser link actions.
 The listing remains navigable with JavaScript disabled; column-heading sorting activates when JavaScript is available.
+The action table is shown when JavaScript enables previews; without it, the metadata table remains a native file listing.
 
 ## Logging
 

@@ -11,12 +11,14 @@ for (const notice of ['assets/hayro-fonts-LICENSE', 'assets/hayro-icc-LICENSE'])
 for (const icon of [
   'chevrons-up-down', 'house', 'folder', 'file', 'chevron-up', 'chevron-down', 'arrow-up-left', 'chevron-right',
   'file-image', 'file-music', 'file-video-camera', 'file-archive', 'file-code-corner', 'file-braces', 'file-cog',
-  'file-text', 'file-spreadsheet', 'file-chart-column', 'file-type-corner', 'file-database', 'file-terminal', 'file-question-mark', 'search',
+  'file-text', 'file-spreadsheet', 'file-chart-column', 'file-type-corner', 'file-database', 'file-terminal', 'file-question-mark', 'search', 'x',
 ]) {
   copyFileSync(`node_modules/lucide-static/icons/${icon}.svg`, `.generated/icons/${icon}.svg`);
 }
 copyFileSync('web/index.js', '.generated/index.js');
-appendFileSync('.generated/index.js', `\n${readFileSync('web/preview.js', 'utf8')}`);
+for (const script of ['web/table.js', 'web/preview.js']) {
+  appendFileSync('.generated/index.js', `\n${readFileSync(script, 'utf8')}`);
+}
 
 const fontFamilies = [
   ['IBM Plex Mono', 'node_modules/@ibm/plex-mono/fonts/complete/woff2/IBMPlexMono'],

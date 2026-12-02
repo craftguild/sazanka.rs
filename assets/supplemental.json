@@ -41,9 +41,10 @@
       ".generated/icons/file-database.svg",
       ".generated/icons/file-terminal.svg",
       ".generated/icons/file-question-mark.svg",
-      ".generated/icons/search.svg"
+      ".generated/icons/search.svg",
+      ".generated/icons/x.svg"
     ],
-    "evidence": "Twenty-three fixed Lucide SVG icons are copied from locked lucide-static 1.83.0 and embedded inline in the Askama page. The file-icon family follows the detected listing MIME type, with folder, unrecognized and generic fallbacks. A search icon marks files eligible for uncached media previews. Its full license is retained in the embedded stylesheet. No runtime icon fetch or library runtime is used."
+    "evidence": "Twenty-four fixed Lucide SVG icons are copied from locked lucide-static 1.83.0 and embedded inline in the Askama page. The file-icon family follows the detected listing MIME type, with folder, unrecognized and generic fallbacks. A search icon opens uncached media previews and an x icon closes the touch-friendly preview sheet. Its full license is retained in the embedded stylesheet. No runtime icon fetch or library runtime is used."
   },
   {
     "name": "IBM Plex Sans JP",

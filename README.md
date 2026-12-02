@@ -65,7 +65,9 @@ The index offers sorting through Name, Size and Modified column headings, type-s
 Its IBM Plex Mono fonts with Japanese fallback, Lucide SVG icons, CSS and JavaScript are embedded in the executable.
 
 The index provides uncached hover and keyboard-focus previews for JPEG, PNG, GIF, WebP and the first page of PDF files.
-A magnifier after the filename marks eligible files, and the preview bubble appears above or below the pointer according to available space.
+A magnifier in the fixed action column marks eligible files; hovering that cell shows a preview above or below the pointer according to available space.
+On phones and tablets, tap the magnifier to open a preview sheet from the bottom of the screen.
+The action column stays visible while file metadata scrolls; long filenames use one line with an ellipsis.
 See [operation](docs/guides/operation.md) for preview limits and failure behavior.
 
 Only peers matching an explicit `--trusted-proxy` CIDR can supply client IP metadata through Cloudflare's client-IP headers.

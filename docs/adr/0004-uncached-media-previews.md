@@ -8,7 +8,7 @@ This decision extends ADR-001 and ADR-002 only for generated-index previews; it 
 With `--enable-index`, recognize the exact query `sazanka-preview=1` on an existing published file as an uncached thumbnail request.
 Keep all other queries and paths under the existing static-file contract; reserve no asset pathname and retain the capability-based nofollow file opening.
 Offer JPEG, PNG, GIF, WebP and first-page PDF previews for inputs up to 32 MiB, rendered to a PNG fitting within 320 by 320 pixels.
-Show a fixed embedded Lucide search icon immediately after eligible filenames, without replacing the native whole-row link.
+Show a fixed embedded Lucide search icon for eligible files in the action table, without replacing the native metadata row link.
 
 Each request passes the already opened file through stdin to a private mode of the same executable; it never reopens a request-supplied pathname.
 Run at most one generator per server, reject excess work with 503, and kill/reap the child after a two-second generation deadline.
@@ -17,10 +17,15 @@ These input/output/concurrency limits are not an absolute PDF heap limit: compre
 Use embedded Rust decoders/renderers and font fallbacks without external tools, native PDF libraries, runtime asset downloads or persistent application data.
 Preview failure must leave ordinary file access usable; the generated preview response and browser fetch both disable caching.
 
-The browser waits 300ms before requesting a hovered row, or requests after keyboard focus, and keeps only the current preview object URL.
+The browser waits 300ms before requesting a hovered action cell, or requests after keyboard focus on its magnifier button, and keeps only the current preview object URL.
 Anchor the bubble's arrow to the pointer tip, choose the side with more vertical viewport space, constrain its size/position to the viewport and keep the chosen side stable until dismissal.
 Leaving the row, scrolling, resizing, sorting, pressing Escape, losing focus or navigating dismisses the preview and aborts pending work; stale responses never replace the current preview.
 Touch navigation remains a native file link and does not activate hover previews.
+The owner's 2026-12-02 feedback adds a separate magnifier button that opens a modal bottom sheet on phones and tablets, with immediate loading, focus containment, background scroll locking, close/backdrop/cancel dismissal and focus restoration.
+Explicit mouse or keyboard activation uses the same sheet; hovering or focusing the action control retains the bubble.
+The owner's refined layout places a scrollable metadata table and fixed action table in one rounded/shadowed container, with synchronized row heights and sort order and a visually empty action header.
+Remove filename magnifiers and metadata-row hover activation; the action table remains visible at phone widths when JavaScript enables previews.
+Both presentations share one current request and object URL, and closing the sheet aborts pending work and revokes the URL.
 Keep the bubble noninteractive so the existing whole-row link remains the click target.
 Allow only same-origin preview fetches and blob images in the generated-page CSP, while retaining hashed fixed scripts/styles and embedded fonts.
 

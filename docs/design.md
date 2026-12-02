@@ -174,8 +174,13 @@ Directories use a folder icon, unrecognized data uses a file-question-mark icon,
 Render these fixed inline SVGs on the server so type-specific icons also work with JavaScript disabled and without additional asset requests.
 This is advisory listing metadata, with no runtime file command, libmagic installation, path-based reopen or whole-file read; it does not change the extension-based HTTP Content-Type contract.
 Propagate actual read failures through the existing filesystem error path rather than representing them as an unknown format.
-Use three responsive columns for Name, Size and Modified, with contained horizontal scrolling if needed and no page-wide horizontal overflow.
+Use an outer rounded-md container with the existing border and shadow, containing a scrollable left table for Name, Size and Modified and a fixed-width right action table.
+The action table has a visually empty header and shows only a Lucide magnifier for eligible files; it remains visible at narrow phone and tablet widths while only metadata scrolls.
+Keep both tables in the same sorted order and synchronize row/header heights as metadata wraps, fonts load or the viewport changes; keep a blank matching parent row in the action table.
+Keep the Name column within the metadata table's responsive width and show filenames on one line, truncating long labels with an ellipsis while retaining the full name in the link text and title.
+Do not display another magnifier beside the filename, and do not trigger previews by hovering the metadata row.
 Keep each formatted Size value and its unit on one line, with enough column width for common long values.
+Keep Modified dates and times on one line, reserving enough column width to avoid overlapping adjacent values and using the metadata table's horizontal scroll on small screens.
 The footer contains only the item count.
 The page title joins the breadcrumb labels with ` > `, showing `Home` at the root and titles such as `Home > release > xxx` below it, with no product label.
 These presentation decisions follow the owner's 2026-11-29 feedback and supersede the initial search/selector presentation.
@@ -185,11 +190,18 @@ Use a rounded-md table frame, restrained shadow-sm treatment and IBM Plex Mono a
 Embed the complete Regular and Medium WOFF2 faces from both pinned official font packages as data URLs, retaining the OFL-1.1 notice.
 Support desktop and narrow mobile layouts, system light/dark preference, visible keyboard focus, accessible control labels and readable contrast.
 Provide uncached hover/focus previews for eligible JPEG, PNG, GIF, WebP and PDF files, following [ADR-004](adr/0004-uncached-media-previews.md).
-Place a fixed Lucide search icon immediately after each eligible filename; the row remains a native link.
-After a 300ms hover delay, fetch a newly generated PNG fitting within 320 by 320 pixels and show it in a noninteractive bubble whose arrow points at the cursor tip.
+Place a fixed Lucide search icon in the eligible row's action cell; the metadata row remains a native link.
+After a 300ms action-cell hover delay, fetch a newly generated PNG fitting within 320 by 320 pixels and show it in a noninteractive bubble whose arrow points at the cursor tip.
 While generation is pending, show a rose loading circle and retain the loading status as screen-reader-only text; respect reduced-motion preference.
 Choose above or below according to the larger available viewport space, clamp the bubble within the viewport and keep its direction stable until dismissal.
-Keyboard focus uses the link as its anchor; touch navigation does not trigger hover previews.
+Keyboard focus uses the magnifier button as its anchor; touch navigation does not trigger hover previews.
+Use an independent magnifier button with a 44px touch target in the action table, outside the native metadata row link.
+On phones and tablets, tapping this button opens a native modal bottom sheet with the filename, thumbnail/loading status and a Lucide close button; explicit mouse/keyboard activation uses the same sheet.
+Start sheet requests immediately, contain focus, prevent background scrolling and adapt to orientation changes within the viewport and bottom safe area.
+Keep at least 12px between the sheet and either horizontal screen edge, and set its header height to 44px.
+Close on its close button, backdrop tap, native cancel/Escape or navigation, restoring focus to its opener and aborting/revoking the current preview.
+Share one current request/object URL between the sheet and hover bubble; retain no persistent UI history or business entity beyond this page interaction.
+Show the action table when JavaScript enables previews; without JavaScript, retain the native metadata listing and omit preview controls.
 Dismiss on leave, blur, Escape, scroll, resize, sorting or navigation; abort pending fetches, revoke the current blob URL and ignore stale completions.
 Do not retain thumbnails or parsed documents between interactions, and do not fetch remote fonts or icon services.
 The exact preview query requires `--enable-index`, returns 404 for unpublished paths/directories, 415 for unsupported formats, 413 for size/pixel limits, 422 for invalid media, 503 when busy and 504 when generation exceeds two seconds.

@@ -15,7 +15,8 @@ Its asset hook runs `npm run build` before sealing.
 Tailwind CSS 4.3.5 compiles the Askama template's classes; fixed JavaScript, selected Lucide SVGs and Regular and Medium IBM Plex Mono and IBM Plex Sans JP WOFF2 faces are copied into ignored `.generated/` outputs.
 Full third-party notices are retained in the embedded stylesheet, and supplemental SBOM records identify shipped CSS, icons and fonts.
 Build scripts verify prepared inputs and embed identity/SBOM; they perform no dependency installation or nested Cargo operations.
-The index script combines the sorting and preview modules, and its fixed Lucide selection includes a search icon for eligible media.
+The index script combines sorting, table-layout and preview modules, and its fixed Lucide selection includes search and close icons for eligible media previews.
+The table-layout module synchronizes the fixed action table with metadata row order and geometry after sorting, font loading and viewport changes.
 Hayro and Rust image decoders generate previews in an internal mode of the same executable; their embedded PDF font/profile notices are retained in the stylesheet and supplemental SBOM.
 Small original PNG/PDF fixtures in tests/fixtures are shared by native and browser acceptance; tests/common/media.rs defines their construction.
 

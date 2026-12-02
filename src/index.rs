@@ -52,6 +52,7 @@ struct Icons {
     parent: &'static str,
     chevron: &'static str,
     preview: &'static str,
+    close: &'static str,
 }
 
 const ICONS: Icons = Icons {
@@ -62,6 +63,7 @@ const ICONS: Icons = Icons {
     parent: include_str!("../.generated/icons/arrow-up-left.svg"),
     chevron: include_str!("../.generated/icons/chevron-right.svg"),
     preview: include_str!("../.generated/icons/search.svg"),
+    close: include_str!("../.generated/icons/x.svg"),
 };
 
 pub fn render(dir: Dir, components: &[String]) -> io::Result<String> {

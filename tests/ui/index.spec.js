@@ -88,7 +88,7 @@ test('column headers sort both directions with Lucide icons and keyboard access'
   await expect(page.getByText('A place for your files')).toHaveCount(0);
   await expect(page.getByText('served by sazanka.rs', { exact: true })).toHaveCount(0);
   await expect(page).toHaveTitle('Home');
-  await expect(page.getByRole('columnheader')).toHaveText(['Name', 'Size', 'Modified']);
+  await expect(page.getByRole('columnheader')).toHaveText(['Name', 'Size', 'Modified', '']);
   for (const [name, icon] of [
     ['downloads', 'folder'], ['Apple.txt', 'file-text'], ['image.custom', 'file-image'],
     ['main.rs', 'file-code-corner'], ['bundle.zip', 'file-archive'], ['table.csv', 'file-spreadsheet'],
@@ -279,6 +279,7 @@ for (const width of [390, 1280]) {
       await page.goto(base);
       await expect(page.locator('[data-parent]')).toHaveCount(0);
       const directory = page.locator('tr[data-name="downloads"]');
+      await directory.locator('td').nth(1).scrollIntoViewIfNeeded();
       const sizeCell = await directory.locator('td').nth(1).boundingBox();
       await page.mouse.click(sizeCell.x + 2, sizeCell.y + sizeCell.height / 2);
       await expect(page).toHaveURL(`${base}/downloads/`);
@@ -290,6 +291,12 @@ for (const width of [390, 1280]) {
           for (let direction = 0; direction < 2; direction++) {
             const header = page.getByRole('columnheader', { name, exact: true });
             await header.scrollIntoViewIfNeeded();
+            await header.evaluate((cell, end) => {
+              const scroll = document.getElementById('file-list-scroll');
+              const bounds = cell.getBoundingClientRect();
+              const frame = scroll.getBoundingClientRect();
+              scroll.scrollLeft += end ? bounds.right - frame.right : bounds.left - frame.left;
+            }, Boolean(direction));
             const before = await header.getAttribute('aria-sort');
             const bounds = await header.boundingBox();
             await page.mouse.click(
@@ -298,6 +305,7 @@ for (const width of [390, 1280]) {
             );
             await expect(header).toHaveAttribute('aria-sort', before === 'ascending' ? 'descending' : 'ascending');
             await expect(page.locator('#entries > tr').nth(0)).toHaveAttribute('data-parent', 'true');
+            await expect(page.locator('#actions > tr').nth(0)).toHaveAttribute('id', 'preview-action-parent');
           }
         }
       }
