@@ -4,6 +4,10 @@ sazanka.rs serves a directory of static files from one foreground executable.
 It streams files, keeps hidden paths and symbolic links unpublished, and can generate a sortable directory index with light and dark themes.
 Access logs go to stdout; operational diagnostics go to stderr.
 
+![Desktop directory index showing different file types and an image thumbnail on hover.](docs/images/desktop-preview.png)
+
+Preview image: [NASA, ESA, and the Hubble SM4 ERO Team](https://science.nasa.gov/image-detail/c69-1/).
+
 ## Quick start
 
 Release binaries for macOS Apple silicon and Linux x86_64 GNU are available from [GitHub Releases](https://github.com/craftguild/sazanka.rs/releases/latest).
