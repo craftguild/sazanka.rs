@@ -1,8 +1,19 @@
 <h1 align="center">sazanka.rs</h1>
 
+<p align="center">
+  <a href="https://github.com/Essk/ai-contribution-level">
+    <img src="https://raw.githubusercontent.com/Essk/ai-contribution-level/main/badges/level-3.svg" alt="AI Contribution">
+  </a>
+</p>
+
 sazanka.rs serves a directory of static files from one foreground executable.
 It streams files, keeps hidden paths and symbolic links unpublished, and can generate a sortable directory index with light and dark themes.
 Access logs go to stdout; operational diagnostics go to stderr.
+
+> [!WARNING]
+> This project has not reached version 1.0 and may be unstable.
+> Its behavior and specifications may change, and upgrades may require manual migration.
+> Please keep these limitations in mind when using it.
 
 ![Desktop directory index showing different file types and an image thumbnail on hover.](docs/images/desktop-preview.png)
 
