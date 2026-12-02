@@ -1,0 +1,32 @@
+{
+  "schema_version": 2,
+  "group": "sazanka",
+  "config_hash": "c1038d5596fcbd449d4a47c323f450e0d82b054e9a98d11db3186232a0f91827",
+  "head": "545698b6a1e9133c7f65921f0efd483a3d36a02f",
+  "base": "v0.1.0",
+  "current": "0.1.0",
+  "next": "0.2.0",
+  "tag": "v0.2.0",
+  "bump": "minor",
+  "mode": "normal",
+  "prepared": false,
+  "receipt_path": "docs/releases/v0.2.0.json",
+  "notes": "# v0.2.0\n\nGroup: `sazanka`\n\nCompare: `v0.1.0` → `545698b6a1e9133c7f65921f0efd483a3d36a02f`\n\n## Changes\n\n- feat: add uncached image and PDF previews (d15ee3ba02d0a777ae2471312461f84840cd83d3)\n- feat: add fixed preview actions and touch sheets (f36e095f468d8b5660d4a73343482dbf983d70f6)\n- fix: inset the preview sheet close button (545698b6a1e9133c7f65921f0efd483a3d36a02f)\n",
+  "changes": [
+    {
+      "path": "Cargo.toml",
+      "before": "6c3b374db7321e3d7b3990d1bf93a71cd36479bf1173295e04ff50620d9e42c7",
+      "after": "d35c4fbbc83dfce4017c09167c64f64412eb83cfdb1cff62d7e0504e7bd9a475"
+    },
+    {
+      "path": "Cargo.lock",
+      "before": "2dd99e1851dc6baa5921cdbb9fec242856617f6b8235e476c5d678c2e50ff01c",
+      "after": "5b7bf27a1030a9af0842afa10e7fa60c5eb4125aba18d80270550bfe36023a6a"
+    },
+    {
+      "path": "docs/releases/v0.2.0.md",
+      "before": null,
+      "after": "a1f8ab73114274ed9ee937b30d377773ccd271bcfb6d19628a4509d746ad5b2c"
+    }
+  ]
+}
